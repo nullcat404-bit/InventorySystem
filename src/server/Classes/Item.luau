@@ -5,21 +5,18 @@ local CollectionService = game:GetService("CollectionService")
 local Item = {}
 Item.__index = Item
 
-export type Item = typeof(setmetatable({} :: {
-    id: string,
-    amount: number,
-    object: Instance?,
-}, Item))
-
-function Item.new(id: string, amount: number?): Item
-    local self = setmetatable({} :: any, Item)
-    self.id = id
-    self.amount = amount or 1
-    self.object = nil
+function Item.new(id: string, amount: number?)
+    local self = setmetatable({
+        id = id,
+        amount = amount or 1,
+        object = nil :: Instance?,
+    }, Item)
     return self
 end
 
-function Item._getTemplate(self: Item): Instance?
+export type Item = typeof(Item.new(""))
+
+function Item.GetTemplate(self: Item): Instance?
     local ItemVisuals = require(ReplicatedStorage.Config.Visuals.ItemVisuals)
     local visualInfo = ItemVisuals.items[self.id]
     if not visualInfo then return nil end
@@ -31,7 +28,7 @@ function Item._getTemplate(self: Item): Instance?
 end
 
 function Item.DropTo(self: Item, rootCFrame: CFrame)
-    local template = self:_getTemplate()
+    local template = self:GetTemplate()
     local drop: Instance
     
     if template then

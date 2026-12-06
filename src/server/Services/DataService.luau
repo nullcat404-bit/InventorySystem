@@ -8,18 +8,21 @@ local PlayerDataTemplate = require(ReplicatedStorage.Config.Data.PlayerDataTempl
 local ProfileStore = require(game:GetService("ServerScriptService").ServerPackages.ProfileStore)
 
 local GameProfileStore = ProfileStore.New("PlayerData_V1", PlayerDataTemplate)
+type PlayerProfile = typeof(assert(GameProfileStore:StartSessionAsync("", {})))
 
 local DataService = Knit.CreateService({
 	Name = "DataService",
 	Client = {},
-	Profiles = {} :: { [Player]: any },
+	Profiles = {} :: { [Player]: PlayerProfile },
 })
 
-function DataService:GetProfile(player: Player)
+export type DataService = typeof(DataService)
+
+function DataService.GetProfile(self: DataService, player: Player)
 	return self.Profiles[player]
 end
 
-function DataService:PlayerAdded(player: Player)
+function DataService.PlayerAdded(self: DataService, player: Player)
 	local profile = GameProfileStore:StartSessionAsync("Player_" .. player.UserId)
 
 	if profile ~= nil then
@@ -40,7 +43,7 @@ function DataService:PlayerAdded(player: Player)
 	end
 end
 
-function DataService:KnitStart()
+function DataService.KnitStart(self: DataService)
 	for _, player in ipairs(Players:GetPlayers()) do
 		task.spawn(function()
 			self:PlayerAdded(player)

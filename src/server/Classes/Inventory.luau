@@ -7,18 +7,15 @@ local InventoryConfig = require(ReplicatedStorage.Config.Data.InventoryConfig)
 local Inventory = {}
 Inventory.__index = Inventory
 
-type self = {
-    items: {InventoryConfig.UserItem},
-    maxSlots: number,
-}
-export type Inventory = typeof(setmetatable({} :: self, Inventory))
-
-function Inventory.new(itemsData: {InventoryConfig.UserItem}?, maxSlots: number): Inventory
-    local self = setmetatable({} :: any, Inventory)
-    self.items = itemsData or {}
-    self.maxSlots = maxSlots
+function Inventory.new(itemsData: {InventoryConfig.UserItem}?, maxSlots: number)
+    local self = setmetatable({
+        items = itemsData or {} :: {InventoryConfig.UserItem},
+        maxSlots = maxSlots,
+    }, Inventory)
     return self
 end
+
+export type Inventory = typeof(Inventory.new(nil, 0))
 
 function Inventory.AddItem(self: Inventory, itemId: string, amount: number): boolean
     local staticInfo = InventoryConfig.items[itemId]
